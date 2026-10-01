@@ -19,7 +19,7 @@ using UnityEngine.SceneManagement;
 namespace Lock_Shoot_Tone_Ping;
 
 
-[BepInPlugin("com.Aeriicatmeow.LockToneShootPing", " Lock Shoot Tone Ping", "1.2.4")]
+[BepInPlugin("com.Aeriicatmeow.LockToneShootPing", " Lock Shoot Tone Ping", "1.2.5")]
 public class Plugin : BaseUnityPlugin
 {
     public static Plugin I { get; private set; }
@@ -43,8 +43,10 @@ public class Plugin : BaseUnityPlugin
     private ConfigEntry<string>[] CFG_SHOOT_Sound;
     private ConfigEntry<string>[] CFG_LOCKING_Sound;
     private ConfigEntry<bool>[] CFG_UsingPitchDistanceScaling;
-    private ConfigEntry<bool>[] CFG_PlayOnceOnStatusChanged;
 
+    private ConfigEntry<bool>[] CFG_PlayOnceOnStatusChangedNEZ;
+    private ConfigEntry<bool>[] CFG_PlayOnceOnStatusChangedShoot;
+    private ConfigEntry<bool>[] CFG_PlayOnceOnStatusChangedLocking;
     private ConfigEntry<bool> CFG_Enabled;
     private ConfigEntry<bool> CFG_PlayWhenNoTargetSelect;
     private ConfigEntry<bool> CFG_PlayWhenNoAmmo;
@@ -216,7 +218,10 @@ public class Plugin : BaseUnityPlugin
             SetupAlarmCFG(ref CFG_SHOOT_Sound[i], "it is viable to shoot", "2) ShootSound", "Set " + i, AudioNames);
             SetupAlarmCFG(ref CFG_LOCKING_Sound[i], "it is not advisable to shoot", "3) LockingSound", "Set " + i, AudioNames);
             CFG_UsingPitchDistanceScaling[i] = Config.Bind("Set " + i + " Sounds", "4) Enable Distance Pitch Scaling", false, "If Enabled, the NEZ sound will be replaced by the Shoot Sound of variable pitch. The pitch depends on the relevant config in the Misc Section");
-            CFG_PlayOnceOnStatusChanged[i] = Config.Bind("Set " + i + " Sounds", "5) PlayAudioOnceWhenLockStatusChanged", false, "If Enabled, Selected audio will play once when the status of the lock has changed (e.g. from Shoot to NEZ). If disabled then audio will play continuously. Please note that this is not compatible with pitch scaling for obvious reasons");
+            CFG_PlayOnceOnStatusChangedNEZ[i] = Config.Bind("Set " + i + " Sounds", "5) PlayAudioOnceWhenLockStatusChanged (NEZ)", false, "If Enabled, Selected audio will play once when the status of the lock has changed (e.g. from Shoot to NEZ). If disabled then audio will play continuously. Please note that this is not compatible with pitch scaling for obvious reasons");
+            CFG_PlayOnceOnStatusChangedShoot[i] = Config.Bind("Set " + i + " Sounds", "6) PlayAudioOnceWhenLockStatusChanged (Shoot)", false, "If Enabled, Selected audio will play once when the status of the lock has changed (e.g. from Locking to Shoot). If disabled then audio will play continuously. Please note that this is not compatible with pitch scaling for obvious reasons");
+            CFG_PlayOnceOnStatusChangedLocking[i] = Config.Bind("Set " + i + " Sounds", "7) PlayAudioOnceWhenLockStatusChanged (Locking)", false, "If Enabled, Selected audio will play once when the status of the lock has changed (e.g. from NEZ to Locking). If disabled then audio will play continuously. Please note that this is not compatible with pitch scaling for obvious reasons");
+
         }
 
     }
@@ -231,7 +236,9 @@ public class Plugin : BaseUnityPlugin
         CFG_SHOOT_Sound = new ConfigEntry<string>[AudioClipNumber];
         CFG_LOCKING_Sound = new ConfigEntry<string>[AudioClipNumber];
         CFG_UsingPitchDistanceScaling = new ConfigEntry<bool>[AudioClipNumber];
-        CFG_PlayOnceOnStatusChanged = new ConfigEntry<bool>[AudioClipNumber];
+        CFG_PlayOnceOnStatusChangedNEZ = new ConfigEntry<bool>[AudioClipNumber];
+        CFG_PlayOnceOnStatusChangedShoot = new ConfigEntry<bool>[AudioClipNumber];
+        CFG_PlayOnceOnStatusChangedLocking = new ConfigEntry<bool>[AudioClipNumber];
     }
     private void EstablishGeneralCFG()
     {
@@ -659,12 +666,26 @@ public class Plugin : BaseUnityPlugin
 
     private void InternalRequestToPlayLockStateAudio(AudioClip SourceAudio, char Code, int Set, WeaponStation WeaponStation, int CurrentTargetCount,float pitch = 1)//only on the calls for lock state audio. not for anything else
     {
-        if(
-            ((Code != CurrentState || WeaponStation.WeaponInfo.weaponName !=  CurrentWeaponStationName || PrevtargetNumber != CurrentTargetCount) & CFG_PlayOnceOnStatusChanged[Set].Value) 
-            
-            || !CFG_PlayOnceOnStatusChanged[Set].Value)
+        bool PlayOnceOnStatusChanged = false;
+        if(Code == 'N')
         {
-            Audio.PlayAudio(SourceAudio, CFG_PlayOnceOnStatusChanged[Set].Value, pitch);
+            PlayOnceOnStatusChanged = CFG_PlayOnceOnStatusChangedNEZ[Set].Value;
+        }
+        else if (Code == 'S')
+        {
+            PlayOnceOnStatusChanged = CFG_PlayOnceOnStatusChangedShoot[Set].Value;
+        }
+        else if (Code == 'L')
+        {
+            PlayOnceOnStatusChanged = CFG_PlayOnceOnStatusChangedLocking[Set].Value;
+        }
+
+        if(
+            ((Code != CurrentState || WeaponStation.WeaponInfo.weaponName !=  CurrentWeaponStationName || PrevtargetNumber != CurrentTargetCount) & PlayOnceOnStatusChanged) 
+            
+            || !PlayOnceOnStatusChanged)
+        {
+            Audio.PlayAudio(SourceAudio, PlayOnceOnStatusChanged, pitch);
         }
         CurrentState = Code;
         
