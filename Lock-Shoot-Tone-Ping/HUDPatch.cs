@@ -6,9 +6,10 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.UI;
 using NuclearOption.UIStyleSystem;
+using NuclearOption.PhysicalHUD;
 namespace Lock_Shoot_Tone_Ping
 {
-    [HarmonyPatch(typeof(HUDMissileState), nameof(HUDMissileState.UpdateWeaponDisplay))]
+    [HarmonyPatch(typeof(PhysicalHUDMissileState), nameof(PhysicalHUDMissileState.UpdateWeaponDisplay))]
     internal static class MissileHUDPatch
     {
         static void Postfix(WeaponStation ___weaponStation, bool ___allRequirementsMet, float ___noEscapeRange, float ___maxTargetDist, float ___maxRange, float ___minRange,Aircraft aircraft, List<Unit> targetList)
@@ -22,7 +23,7 @@ namespace Lock_Shoot_Tone_Ping
         }
     }
 
-    [HarmonyPatch(typeof(HUDLaserGuidedState), nameof(HUDLaserGuidedState.UpdateWeaponDisplay))]
+    [HarmonyPatch(typeof(PhysicalHUDLaserGuidedState), nameof(PhysicalHUDLaserGuidedState.UpdateWeaponDisplay))]
     internal static class LaserHUDPatch
     {
         static void Postfix(WeaponStation ___weaponStation, bool ___allRequirementsMet, float ___targetDist, float ___maxRange, float ___minRange, Aircraft aircraft, List<Unit> targetList)
@@ -31,7 +32,7 @@ namespace Lock_Shoot_Tone_Ping
             Plugin.I.ResolveLockAudio(___allRequirementsMet, ___targetDist, ___maxRange, ___minRange,targetList.Count, ___weaponStation.Ammo > 0, aircraft.gearDeployed,___weaponStation);
         }
     }
-    [HarmonyPatch(typeof(HUDBombingState), nameof(HUDBombingState.UpdateWeaponDisplay))]
+    [HarmonyPatch(typeof(PhysicalHUDBombingState), nameof(PhysicalHUDBombingState.UpdateWeaponDisplay))]
     internal static class BombHUDPatch
     {
         static void Postfix(WeaponStation ___weaponStation, float ___dropTime, Aircraft aircraft, List<Unit> targetList)
@@ -40,7 +41,7 @@ namespace Lock_Shoot_Tone_Ping
             Plugin.I.ResolveLockAudio(Mathf.Abs(___dropTime) < 2f, 0, 0, 0, targetList.Count, ___weaponStation.Ammo > 0, aircraft.gearDeployed,___weaponStation, true);
         }
     }
-    [HarmonyPatch(typeof(HUDBoresightState), nameof(HUDBoresightState.UpdateWeaponDisplay))]
+    [HarmonyPatch(typeof(PhysicalHUDBoresightState), nameof(PhysicalHUDBoresightState.UpdateWeaponDisplay))]
     internal static class GunHUDPatch
     {
 
