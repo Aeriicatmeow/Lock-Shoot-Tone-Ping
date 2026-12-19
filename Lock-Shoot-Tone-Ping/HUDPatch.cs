@@ -45,10 +45,10 @@ namespace Lock_Shoot_Tone_Ping
     internal static class GunHUDPatch
     {
 
-        static void Postfix(WeaponStation ___weaponStation, UnityEngine.UI.Image ___boresight, Aircraft aircraft, List<Unit> targetList)
+        static void Postfix(WeaponStation ___weaponStation, MeshRenderer ___boresightCrosshair, Aircraft aircraft, List<Unit> targetList)
         {
-            //Plugin.I.Log(BepInEx.Logging.LogLevel.Message, "Fired Through Gun HUD");
-            Plugin.I.ResolveLockAudio(___boresight.color == ThemeManager.Active.ColorTheme.AllClear, 0, 0, 0, targetList.Count, ___weaponStation.Ammo > 0, aircraft.gearDeployed,___weaponStation, true);
+            ////Plugin.I.Log(BepInEx.Logging.LogLevel.Message, "Fired Through Gun HUD");
+            Plugin.I.ResolveLockAudio(___boresightCrosshair.GetColor() == ThemeManager.Active.ColorTheme.AllClear, 0, 0, 0, targetList.Count, ___weaponStation.Ammo > 0, aircraft.gearDeployed, ___weaponStation, true);
         }
     }
 
